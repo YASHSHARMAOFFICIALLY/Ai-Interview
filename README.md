@@ -1,159 +1,152 @@
-# Turborepo starter
+# AI Interview
 
-This Turborepo starter is maintained by the Turborepo core team.
+AI Interview is a full-stack TypeScript application for starting technical interview sessions from a candidate's public GitHub profile. The backend accepts a GitHub profile URL, fetches repository metadata from the GitHub API, and stores the pre-interview record in PostgreSQL through Prisma.
 
-## Using this example
+The project is organized as a Bun-powered monorepo with separate frontend, backend, and shared configuration packages.
 
-Run the following command:
+## Features
 
-```sh
-npx create-turbo@latest
+- Candidate intake form for GitHub profile submission
+- Backend API for creating pre-interview records
+- GitHub repository metadata collection
+- PostgreSQL persistence with Prisma
+- React frontend built with Bun, Tailwind CSS, Radix UI primitives, and shadcn-style components
+- Turborepo task orchestration for development and builds
+
+## Tech Stack
+
+- **Runtime and package manager:** Bun
+- **Monorepo tooling:** Turborepo
+- **Frontend:** React 19, React Router, Tailwind CSS, Radix UI, Sonner
+- **Backend:** Express, Prisma, PostgreSQL, Axios, CORS
+- **Language:** TypeScript
+
+## Repository Structure
+
+```text
+.
+├── apps
+│   ├── backend          # Express API, Prisma schema, migrations, GitHub scraping
+│   └── frontend         # React application and UI components
+├── packages
+│   ├── eslint-config     # Shared ESLint configuration
+│   ├── typescript-config # Shared TypeScript configuration
+│   └── ui                # Shared React UI primitives
+├── package.json         # Root workspace scripts
+├── turbo.json           # Turborepo task pipeline
+└── bun.lock
 ```
 
-## What's inside?
+## Prerequisites
 
-This Turborepo includes the following packages/apps:
+- Node.js 18 or newer
+- Bun 1.3.11 or newer
+- PostgreSQL database
 
-### Apps and Packages
+## Getting Started
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Install dependencies from the repository root:
 
 ```sh
-cd my-turborepo
-turbo build
+bun install
 ```
 
-Without global `turbo`, use your package manager:
+Create `apps/backend/.env` with a PostgreSQL connection string:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+```
+
+Generate the Prisma client and run migrations:
 
 ```sh
-cd my-turborepo
-npx turbo build
-bun dlx turbo build
-bun exec turbo build
+bun --filter backend db:generate
+bun --filter backend db:migrate
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Start the development servers:
 
 ```sh
-turbo build --filter=docs
+bun run dev
 ```
 
-Without global `turbo`:
+By default:
+
+- Backend API runs on `http://localhost:3001`
+- Frontend development server is started by the frontend Bun app
+
+## Available Scripts
+
+Run these commands from the repository root:
 
 ```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
+bun run dev          # Start all development tasks through Turborepo
+bun run build        # Build all apps and packages
+bun run lint         # Run lint tasks where configured
+bun run check-types  # Run TypeScript checks where configured
+bun run format       # Format TypeScript, TSX, and Markdown files
 ```
 
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Backend-specific commands:
 
 ```sh
-cd my-turborepo
-turbo dev
+bun --filter backend dev          # Start the API server with hot reload
+bun --filter backend db:generate  # Generate the Prisma client
+bun --filter backend db:migrate   # Apply local database migrations
+bun --filter backend db:studio    # Open Prisma Studio
 ```
 
-Without global `turbo`, use your package manager:
+Frontend-specific commands:
 
 ```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
+bun --filter bun-react-template dev    # Start the frontend development server
+bun --filter bun-react-template build  # Build the frontend
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## API
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+### Create Pre-Interview
 
-```sh
-turbo dev --filter=web
+```http
+POST /api/v1/pre-interview
+Content-Type: application/json
 ```
 
-Without global `turbo`:
+Request body:
 
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
+```json
+{
+  "github": "https://github.com/example-user"
+}
 ```
 
-### Remote Caching
+Successful response:
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
+```json
+{
+  "id": "interview-record-id"
+}
 ```
 
-Without global `turbo`, use your package manager:
+The backend extracts the GitHub username, fetches public repository metadata, and creates an `Interview` record with status `pre`.
 
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
+## Database
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+The Prisma schema currently defines:
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+- `Interview`: stores GitHub metadata, interview status, score, and related messages
+- `Message`: stores conversation messages for an interview
+- `InterviewStatus`: `pre`, `Inprogress`, `Done`
+- `MessageType`: `User`, `Assistant`
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+The Prisma client is generated into `apps/backend/generated/prisma`.
 
-```sh
-turbo link
-```
+## Development Notes
 
-Without global `turbo`:
+- The frontend currently points to `http://localhost:3001` through `apps/frontend/src/lib/config.ts`.
+- The interview and result screens are scaffolded and ready for implementation.
+- The backend currently relies on public GitHub API endpoints and does not require a GitHub token for basic repository metadata.
 
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
+## License
 
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+No license has been specified yet.
